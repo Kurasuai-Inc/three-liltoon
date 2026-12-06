@@ -1,5 +1,5 @@
-import { S as SerializedLilToonMaterial, L as LilToonMaterial, a as LilToonGlobalUniforms, b as LilToonMaterialParameters } from './gltf-CclUmD3d.js';
-export { c as LILTOON_GLTF_EXTENSION, d as LILTOON_GLTF_SPEC_VERSION, e as LilToonFeatureSet, f as LilToonMaterialLoader, g as LilToonRenderMode, h as LilToonScalarOrVector, i as LilToonShaderVariant, j as LilToonShaderVariantMismatchError, k as LilToonTransparencyMode, l as detectLilToonFeatures } from './gltf-CclUmD3d.js';
+import { S as SerializedLilToonMaterial, L as LilToonMaterial, a as LilToonGlobalUniforms, b as LilToonMaterialParameters } from './gltf-CG_WNJ3V.js';
+export { c as LILTOON_GLTF_EXTENSION, d as LILTOON_GLTF_SPEC_VERSION, e as LilToonFeatureSet, f as LilToonMaterialLoader, g as LilToonRenderMode, h as LilToonScalarOrVector, i as LilToonShaderVariant, j as LilToonShaderVariantMismatchError, k as LilToonTransparencyMode, l as detectLilToonFeatures } from './gltf-CG_WNJ3V.js';
 import { WebGLRenderer, Object3D, Camera, Texture, Scene, DirectionalLight, Vector3, Color, Vector4, Material } from 'three';
 import { L as LilToonTaskPacing } from './GLTFLilToonExtension-CSCk4cIj.js';
 export { a as GLTFLilToonExtension, G as GLTFLilToonExtensionOptions, b as LilToonWarning, c as LilToonWarningCode } from './GLTFLilToonExtension-CSCk4cIj.js';

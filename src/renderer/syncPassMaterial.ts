@@ -30,6 +30,9 @@ export function syncPassMaterial(
 	// Kurasuai fork: the capture clock changes independently of shader/property values.
 	target.renderTimeSeconds = source.renderTimeSeconds;
 	target.toneMapped = source.toneMapped;
+	// Kurasuai fork: a faded character fades in every pass.
+	target.ditherFade = source.ditherFade;
+	target.keepDitherVariant = source.keepDitherVariant;
 	target.renderQueue = source.renderQueue;
 	let changed = false,
 		stateChanged = false;

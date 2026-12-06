@@ -1717,15 +1717,43 @@ var toneFunctions = [
   [NeutralToneMapping, "NeutralToneMapping"],
   [CustomToneMapping, "CustomToneMapping"]
 ];
+var LIL_TOON_DITHER_THRESHOLDS = [
+  0,
+  8,
+  2,
+  10,
+  12,
+  4,
+  14,
+  6,
+  3,
+  11,
+  1,
+  9,
+  15,
+  7,
+  13,
+  5
+];
+var LIL_TOON_DITHER_HELPERS = `
+uniform float uLilToonDitherFade;
+float lilToonDitherThreshold(vec2 fragCoord) {
+    ivec2 p = ivec2(mod(floor(fragCoord), 4.0));
+    int bayer[16] = int[16](${LIL_TOON_DITHER_THRESHOLDS.join(", ")});
+    return float(bayer[p.x + p.y * 4]) / 16.0;
+}
+`;
+var LIL_TOON_DITHER_DISCARD = "    if (lilToonDitherThreshold(gl_FragCoord.xy) >= uLilToonDitherFade) discard;\n";
 function outputUniforms() {
   return {
     uLilToonOutputSrgb: { value: 0 },
     uLilToonToneMapping: { value: NoToneMapping },
     toneMappingExposure: { value: 1 },
-    uLilToonPremultipliedOutput: { value: 0 }
+    uLilToonPremultipliedOutput: { value: 0 },
+    uLilToonDitherFade: { value: 1 }
   };
 }
-function withOutputTransform(source, forceOpaqueAlpha = false) {
+function withOutputTransform(source, forceOpaqueAlpha = false, ditherFade = false) {
   const globals = source.indexOf("struct type_Globals");
   if (globals < 0 || !source.includes("void main()"))
     throw new Error(
@@ -1749,12 +1777,9 @@ ${toneFunctions.map(([mode, fn]) => `    if (uLilToonToneMapping == ${mode}) ret
     "#include <colorspace_pars_fragment>",
     ShaderChunk.colorspace_pars_fragment
   );
-  return (source.slice(0, globals) + prefix + source.slice(globals)).replace(
-    "void main()",
-    "void lilToonFragmentMain()"
-  ) + `
+  return (source.slice(0, globals) + prefix + (ditherFade ? LIL_TOON_DITHER_HELPERS : "") + source.slice(globals)).replace("void main()", "void lilToonFragmentMain()") + `
 void main() {
-    lilToonFragmentMain();
+${ditherFade ? LIL_TOON_DITHER_DISCARD : ""}    lilToonFragmentMain();
 ${forceOpaqueAlpha ? "    out_var_SV_Target.a = 1.0;\n" : ""}    if (uLilToonToneMapping == ${NoToneMapping} && uLilToonOutputSrgb == 0u) return;
     vec3 color = out_var_SV_Target.rgb;
     float alpha = out_var_SV_Target.a;
@@ -7296,6 +7321,10 @@ var LilToonMaterial = class extends RawShaderMaterial {
   #trackedPropertyValues = /* @__PURE__ */ new WeakMap();
   #startedAt = performance.now();
   #renderTimeSeconds = null;
+  #ditherFade = 1;
+  #keepDitherVariant = false;
+  /** The fragment program before the output boundary, kept to switch the dither variant. */
+  #rawFragmentShader = "";
   /** Explicit shader clock for capture. Null resumes the existing wall clock. */
   get renderTimeSeconds() {
     return this.#renderTimeSeconds;
@@ -7307,6 +7336,54 @@ var LilToonMaterial = class extends RawShaderMaterial {
       );
     }
     this.#renderTimeSeconds = value;
+  }
+  /**
+   * Kurasuai fork: screen-door (ordered dither) fade, 0 to 1, for showing and hiding a whole
+   * character without relying on transparent sorting. Below 1 the material switches to the dither
+   * variant of its program, where a 4x4 Bayer pattern discards that share of screen pixels in
+   * every pass; at 1 (the default) it uses the program without any dither code, so it draws
+   * exactly as before. The first switch of a program compiles its variant; Three keeps both.
+   * Pass materials (outline, transparent pre-pass, fur) copy it from their source.
+   * Shadow casters are Three's depth materials and are not faded.
+   */
+  get ditherFade() {
+    return this.#ditherFade;
+  }
+  set ditherFade(value) {
+    if (!Number.isFinite(value) || value < 0 || value > 1)
+      throw new RangeError("ditherFade must be a finite number from 0 to 1");
+    const before = this.#usesDitherVariant();
+    this.#ditherFade = value;
+    if (this.uniforms?.uLilToonDitherFade)
+      this.uniforms.uLilToonDitherFade.value = value;
+    this.#applyDitherVariant(before);
+  }
+  /**
+   * Kurasuai fork: use the dither variant even at `ditherFade` 1 (where it discards nothing), so
+   * a caller can compile the variant ahead of a fade, at load time, instead of on the fade's first
+   * frame. Clear it afterwards: the variant's image at 1 is not guaranteed to be bit-identical to
+   * the program without dither code. Pass materials copy it from their source.
+   */
+  get keepDitherVariant() {
+    return this.#keepDitherVariant;
+  }
+  set keepDitherVariant(value) {
+    const before = this.#usesDitherVariant();
+    this.#keepDitherVariant = value;
+    this.#applyDitherVariant(before);
+  }
+  #usesDitherVariant() {
+    return this.#keepDitherVariant || this.#ditherFade < 1;
+  }
+  #applyDitherVariant(before) {
+    const now = this.#usesDitherVariant();
+    if (now === before) return;
+    this.fragmentShader = withOutputTransform(
+      this.#rawFragmentShader,
+      this.renderMode === "cutout",
+      now
+    ).replace(/^#version 300 es\s*/, "");
+    this.needsUpdate = true;
   }
   get propertyRevision() {
     return this.#propertyRevision;
@@ -7443,6 +7520,7 @@ var LilToonMaterial = class extends RawShaderMaterial {
     this.pass = pass;
     this.forceSinglePass = true;
     this.globalUniforms = globalUniforms;
+    this.#rawFragmentShader = program.fragmentShader;
     this.renderTimeSeconds = parameters.renderTimeSeconds ?? null;
     this.uniforms.mochiyaMorphWeights = this.#morphWeights.uniform;
     this.#samplerBindings = program.samplerBindings;
@@ -7774,9 +7852,11 @@ var LilToonMaterial = class extends RawShaderMaterial {
     this.vertexShader = withVertexInputs(
       this.pass === "fur" || this.pass === "fur-pre" ? program.vertexShader : withThreeMorphTargets(program.vertexShader)
     ).replace(/^#version 300 es\s*/, "");
+    this.#rawFragmentShader = program.fragmentShader;
     this.fragmentShader = withOutputTransform(
       program.fragmentShader,
-      this.renderMode === "cutout"
+      this.renderMode === "cutout",
+      this.#usesDitherVariant()
     ).replace(/^#version 300 es\s*/, "");
     this.globalUniforms = createGlobalUniforms(
       program.vertexShader,
@@ -7785,6 +7865,7 @@ var LilToonMaterial = class extends RawShaderMaterial {
     for (const name of Object.keys(this.uniforms)) delete this.uniforms[name];
     this.uniforms._Globals = { value: this.globalUniforms };
     Object.assign(this.uniforms, outputUniforms());
+    this.uniforms.uLilToonDitherFade.value = this.#ditherFade;
     this.uniforms.mochiyaMorphWeights = this.#morphWeights.uniform;
     this.#samplerBindings.clear();
     this.#cubeSamplers.clear();

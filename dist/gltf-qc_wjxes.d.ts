@@ -136,9 +136,11 @@ declare class LilToonMaterial extends RawShaderMaterial {
     set renderTimeSeconds(value: number | null);
     /**
      * Kurasuai fork: screen-door (ordered dither) fade, 0 to 1, for showing and hiding a whole
-     * character without relying on transparent sorting. 1 (the default) draws exactly as before;
-     * below 1 a 4x4 Bayer pattern discards that share of screen pixels in every pass. Pass
-     * materials (outline, transparent pre-pass, fur) copy it from their source.
+     * character without relying on transparent sorting. Below 1 the material switches to the dither
+     * variant of its program, where a 4x4 Bayer pattern discards that share of screen pixels in
+     * every pass; at 1 (the default) it uses the program without any dither code, so it draws
+     * exactly as before. The first switch of a program compiles its variant; Three keeps both.
+     * Pass materials (outline, transparent pre-pass, fur) copy it from their source.
      * Shadow casters are Three's depth materials and are not faded.
      */
     get ditherFade(): number;

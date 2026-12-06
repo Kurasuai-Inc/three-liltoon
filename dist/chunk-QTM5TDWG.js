@@ -1,4 +1,4 @@
-import { LilToonMaterial, warnLilToon } from './chunk-XQ6WLSE2.js';
+import { LilToonMaterial, warnLilToon } from './chunk-O5TZXDZQ.js';
 import { Loader, FileLoader } from 'three';
 
 // src/material/LilToonMaterialFactory.ts

@@ -1186,6 +1186,68 @@ var LILTOON_DEFAULTS = {
   "_ColorMask": 15,
   "_AlphaToMask": 0,
   "_lilShadowCasterBias": 0,
+  "_OutlineCull": 1,
+  "_OutlineSrcBlend": 1,
+  "_OutlineDstBlend": 0,
+  "_OutlineSrcBlendAlpha": 1,
+  "_OutlineDstBlendAlpha": 10,
+  "_OutlineBlendOp": 0,
+  "_OutlineBlendOpAlpha": 0,
+  "_OutlineSrcBlendFA": 1,
+  "_OutlineDstBlendFA": 1,
+  "_OutlineSrcBlendAlphaFA": 0,
+  "_OutlineDstBlendAlphaFA": 1,
+  "_OutlineBlendOpFA": 4,
+  "_OutlineBlendOpAlphaFA": 4,
+  "_OutlineZClip": 1,
+  "_OutlineZWrite": 1,
+  "_OutlineZTest": 2,
+  "_OutlineStencilRef": 0,
+  "_OutlineStencilReadMask": 255,
+  "_OutlineStencilWriteMask": 255,
+  "_OutlineStencilComp": 8,
+  "_OutlineStencilPass": 0,
+  "_OutlineStencilFail": 0,
+  "_OutlineStencilZFail": 0,
+  "_OutlineOffsetFactor": 0,
+  "_OutlineOffsetUnits": 0,
+  "_OutlineColorMask": 15,
+  "_OutlineAlphaToMask": 0,
+  "_PreColor": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "_PreOutType": 0,
+  "_PreCutoff": 0.5,
+  "_PreCull": 2,
+  "_PreSrcBlend": 1,
+  "_PreDstBlend": 10,
+  "_PreSrcBlendAlpha": 1,
+  "_PreDstBlendAlpha": 10,
+  "_PreBlendOp": 0,
+  "_PreBlendOpAlpha": 0,
+  "_PreSrcBlendFA": 1,
+  "_PreDstBlendFA": 1,
+  "_PreSrcBlendAlphaFA": 0,
+  "_PreDstBlendAlphaFA": 1,
+  "_PreBlendOpFA": 4,
+  "_PreBlendOpAlphaFA": 4,
+  "_PreZClip": 1,
+  "_PreZWrite": 1,
+  "_PreZTest": 4,
+  "_PreStencilRef": 0,
+  "_PreStencilReadMask": 255,
+  "_PreStencilWriteMask": 255,
+  "_PreStencilComp": 8,
+  "_PreStencilPass": 0,
+  "_PreStencilFail": 0,
+  "_PreStencilZFail": 0,
+  "_PreOffsetFactor": 0,
+  "_PreOffsetUnits": 0,
+  "_PreColorMask": 15,
+  "_PreAlphaToMask": 0,
   "_RefractionStrength": 0.5,
   "_RefractionFresnelPower": 1,
   "_RefractionColorFromMain": 0,
@@ -1272,75 +1334,13 @@ var LILTOON_DEFAULTS = {
     4,
     1
   ],
-  "_GemVRParallaxStrength": 1,
-  "_OutlineCull": 1,
-  "_OutlineSrcBlend": 1,
-  "_OutlineDstBlend": 0,
-  "_OutlineSrcBlendAlpha": 1,
-  "_OutlineDstBlendAlpha": 10,
-  "_OutlineBlendOp": 0,
-  "_OutlineBlendOpAlpha": 0,
-  "_OutlineSrcBlendFA": 1,
-  "_OutlineDstBlendFA": 1,
-  "_OutlineSrcBlendAlphaFA": 0,
-  "_OutlineDstBlendAlphaFA": 1,
-  "_OutlineBlendOpFA": 4,
-  "_OutlineBlendOpAlphaFA": 4,
-  "_OutlineZClip": 1,
-  "_OutlineZWrite": 1,
-  "_OutlineZTest": 2,
-  "_OutlineStencilRef": 0,
-  "_OutlineStencilReadMask": 255,
-  "_OutlineStencilWriteMask": 255,
-  "_OutlineStencilComp": 8,
-  "_OutlineStencilPass": 0,
-  "_OutlineStencilFail": 0,
-  "_OutlineStencilZFail": 0,
-  "_OutlineOffsetFactor": 0,
-  "_OutlineOffsetUnits": 0,
-  "_OutlineColorMask": 15,
-  "_OutlineAlphaToMask": 0
+  "_GemVRParallaxStrength": 1
 };
 var LILTOON_MODE_DEFAULTS = {
   "transparent": {
     "_DstBlend": 10,
     "_OutlineSrcBlend": 5,
-    "_OutlineDstBlend": 10,
-    "_PreColor": [
-      1,
-      1,
-      1,
-      1
-    ],
-    "_PreOutType": 0,
-    "_PreCutoff": 0.5,
-    "_PreCull": 2,
-    "_PreSrcBlend": 1,
-    "_PreDstBlend": 10,
-    "_PreSrcBlendAlpha": 1,
-    "_PreDstBlendAlpha": 10,
-    "_PreBlendOp": 0,
-    "_PreBlendOpAlpha": 0,
-    "_PreSrcBlendFA": 1,
-    "_PreDstBlendFA": 1,
-    "_PreSrcBlendAlphaFA": 0,
-    "_PreDstBlendAlphaFA": 1,
-    "_PreBlendOpFA": 4,
-    "_PreBlendOpAlphaFA": 4,
-    "_PreZClip": 1,
-    "_PreZWrite": 1,
-    "_PreZTest": 4,
-    "_PreStencilRef": 0,
-    "_PreStencilReadMask": 255,
-    "_PreStencilWriteMask": 255,
-    "_PreStencilComp": 8,
-    "_PreStencilPass": 0,
-    "_PreStencilFail": 0,
-    "_PreStencilZFail": 0,
-    "_PreOffsetFactor": 0,
-    "_PreOffsetUnits": 0,
-    "_PreColorMask": 15,
-    "_PreAlphaToMask": 0
+    "_OutlineDstBlend": 10
   },
   "refraction-blur": {
     "_RefractionStrength": 0.1,
@@ -1717,43 +1717,15 @@ var toneFunctions = [
   [NeutralToneMapping, "NeutralToneMapping"],
   [CustomToneMapping, "CustomToneMapping"]
 ];
-var LIL_TOON_DITHER_THRESHOLDS = [
-  0,
-  8,
-  2,
-  10,
-  12,
-  4,
-  14,
-  6,
-  3,
-  11,
-  1,
-  9,
-  15,
-  7,
-  13,
-  5
-];
-var LIL_TOON_DITHER_HELPERS = `
-uniform float uLilToonDitherFade;
-float lilToonDitherThreshold(vec2 fragCoord) {
-    ivec2 p = ivec2(mod(floor(fragCoord), 4.0));
-    int bayer[16] = int[16](${LIL_TOON_DITHER_THRESHOLDS.join(", ")});
-    return float(bayer[p.x + p.y * 4]) / 16.0;
-}
-`;
-var LIL_TOON_DITHER_DISCARD = "    if (lilToonDitherThreshold(gl_FragCoord.xy) >= uLilToonDitherFade) discard;\n";
 function outputUniforms() {
   return {
     uLilToonOutputSrgb: { value: 0 },
     uLilToonToneMapping: { value: NoToneMapping },
     toneMappingExposure: { value: 1 },
-    uLilToonPremultipliedOutput: { value: 0 },
-    uLilToonDitherFade: { value: 1 }
+    uLilToonPremultipliedOutput: { value: 0 }
   };
 }
-function withOutputTransform(source, forceOpaqueAlpha = false, ditherFade = false) {
+function withOutputTransform(source, forceOpaqueAlpha = false) {
   const globals = source.indexOf("struct type_Globals");
   if (globals < 0 || !source.includes("void main()"))
     throw new Error(
@@ -1777,9 +1749,12 @@ ${toneFunctions.map(([mode, fn]) => `    if (uLilToonToneMapping == ${mode}) ret
     "#include <colorspace_pars_fragment>",
     ShaderChunk.colorspace_pars_fragment
   );
-  return (source.slice(0, globals) + prefix + (ditherFade ? LIL_TOON_DITHER_HELPERS : "") + source.slice(globals)).replace("void main()", "void lilToonFragmentMain()") + `
+  return (source.slice(0, globals) + prefix + source.slice(globals)).replace(
+    "void main()",
+    "void lilToonFragmentMain()"
+  ) + `
 void main() {
-${ditherFade ? LIL_TOON_DITHER_DISCARD : ""}    lilToonFragmentMain();
+    lilToonFragmentMain();
 ${forceOpaqueAlpha ? "    out_var_SV_Target.a = 1.0;\n" : ""}    if (uLilToonToneMapping == ${NoToneMapping} && uLilToonOutputSrgb == 0u) return;
     vec3 color = out_var_SV_Target.rgb;
     float alpha = out_var_SV_Target.a;
@@ -7321,9 +7296,6 @@ var LilToonMaterial = class extends RawShaderMaterial {
   #trackedPropertyValues = /* @__PURE__ */ new WeakMap();
   #startedAt = performance.now();
   #renderTimeSeconds = null;
-  #ditherFade = 1;
-  /** The fragment program before the output boundary, kept to switch the dither variant. */
-  #rawFragmentShader = "";
   /** Explicit shader clock for capture. Null resumes the existing wall clock. */
   get renderTimeSeconds() {
     return this.#renderTimeSeconds;
@@ -7335,34 +7307,6 @@ var LilToonMaterial = class extends RawShaderMaterial {
       );
     }
     this.#renderTimeSeconds = value;
-  }
-  /**
-   * Kurasuai fork: screen-door (ordered dither) fade, 0 to 1, for showing and hiding a whole
-   * character without relying on transparent sorting. Below 1 the material switches to the dither
-   * variant of its program, where a 4x4 Bayer pattern discards that share of screen pixels in
-   * every pass; at 1 (the default) it uses the program without any dither code, so it draws
-   * exactly as before. The first switch of a program compiles its variant; Three keeps both.
-   * Pass materials (outline, transparent pre-pass, fur) copy it from their source.
-   * Shadow casters are Three's depth materials and are not faded.
-   */
-  get ditherFade() {
-    return this.#ditherFade;
-  }
-  set ditherFade(value) {
-    if (!Number.isFinite(value) || value < 0 || value > 1)
-      throw new RangeError("ditherFade must be a finite number from 0 to 1");
-    const variantChanged = value < 1 !== this.#ditherFade < 1;
-    this.#ditherFade = value;
-    if (this.uniforms?.uLilToonDitherFade)
-      this.uniforms.uLilToonDitherFade.value = value;
-    if (variantChanged) {
-      this.fragmentShader = withOutputTransform(
-        this.#rawFragmentShader,
-        this.renderMode === "cutout",
-        value < 1
-      ).replace(/^#version 300 es\s*/, "");
-      this.needsUpdate = true;
-    }
   }
   get propertyRevision() {
     return this.#propertyRevision;
@@ -7499,7 +7443,6 @@ var LilToonMaterial = class extends RawShaderMaterial {
     this.pass = pass;
     this.forceSinglePass = true;
     this.globalUniforms = globalUniforms;
-    this.#rawFragmentShader = program.fragmentShader;
     this.renderTimeSeconds = parameters.renderTimeSeconds ?? null;
     this.uniforms.mochiyaMorphWeights = this.#morphWeights.uniform;
     this.#samplerBindings = program.samplerBindings;
@@ -7831,11 +7774,9 @@ var LilToonMaterial = class extends RawShaderMaterial {
     this.vertexShader = withVertexInputs(
       this.pass === "fur" || this.pass === "fur-pre" ? program.vertexShader : withThreeMorphTargets(program.vertexShader)
     ).replace(/^#version 300 es\s*/, "");
-    this.#rawFragmentShader = program.fragmentShader;
     this.fragmentShader = withOutputTransform(
       program.fragmentShader,
-      this.renderMode === "cutout",
-      this.#ditherFade < 1
+      this.renderMode === "cutout"
     ).replace(/^#version 300 es\s*/, "");
     this.globalUniforms = createGlobalUniforms(
       program.vertexShader,
@@ -7844,7 +7785,6 @@ var LilToonMaterial = class extends RawShaderMaterial {
     for (const name of Object.keys(this.uniforms)) delete this.uniforms[name];
     this.uniforms._Globals = { value: this.globalUniforms };
     Object.assign(this.uniforms, outputUniforms());
-    this.uniforms.uLilToonDitherFade.value = this.#ditherFade;
     this.uniforms.mochiyaMorphWeights = this.#morphWeights.uniform;
     this.#samplerBindings.clear();
     this.#cubeSamplers.clear();

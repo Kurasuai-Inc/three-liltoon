@@ -1305,6 +1305,7 @@ var AutomaticPasses = class {
       recipe.outlineTextureRevision = source.textureRevision;
     }
     outline.renderTimeSeconds = source.renderTimeSeconds;
+    outline.ditherFade = source.ditherFade;
     outline.toneMapped = source.toneMapped;
     outline.renderQueue = source.renderQueue;
     outline.visible = source.visible;

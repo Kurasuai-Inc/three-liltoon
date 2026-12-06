@@ -252,6 +252,8 @@ export class LilToonMaterial extends RawShaderMaterial {
 	readonly #startedAt = performance.now();
 	#renderTimeSeconds: number | null = null;
 	#ditherFade = 1;
+	/** The fragment program before the output boundary, kept to switch the dither variant. */
+	#rawFragmentShader = "";
 
 	/** Explicit shader clock for capture. Null resumes the existing wall clock. */
 	get renderTimeSeconds(): number | null {
@@ -269,9 +271,11 @@ export class LilToonMaterial extends RawShaderMaterial {
 
 	/**
 	 * Kurasuai fork: screen-door (ordered dither) fade, 0 to 1, for showing and hiding a whole
-	 * character without relying on transparent sorting. 1 (the default) draws exactly as before;
-	 * below 1 a 4x4 Bayer pattern discards that share of screen pixels in every pass. Pass
-	 * materials (outline, transparent pre-pass, fur) copy it from their source.
+	 * character without relying on transparent sorting. Below 1 the material switches to the dither
+	 * variant of its program, where a 4x4 Bayer pattern discards that share of screen pixels in
+	 * every pass; at 1 (the default) it uses the program without any dither code, so it draws
+	 * exactly as before. The first switch of a program compiles its variant; Three keeps both.
+	 * Pass materials (outline, transparent pre-pass, fur) copy it from their source.
 	 * Shadow casters are Three's depth materials and are not faded.
 	 */
 	get ditherFade(): number {
@@ -281,9 +285,18 @@ export class LilToonMaterial extends RawShaderMaterial {
 	set ditherFade(value: number) {
 		if (!Number.isFinite(value) || value < 0 || value > 1)
 			throw new RangeError("ditherFade must be a finite number from 0 to 1");
+		const variantChanged = value < 1 !== this.#ditherFade < 1;
 		this.#ditherFade = value;
 		if (this.uniforms?.uLilToonDitherFade)
 			this.uniforms.uLilToonDitherFade.value = value;
+		if (variantChanged) {
+			this.fragmentShader = withOutputTransform(
+				this.#rawFragmentShader,
+				this.renderMode === "cutout",
+				value < 1,
+			).replace(/^#version 300 es\s*/, "");
+			this.needsUpdate = true;
+		}
 	}
 
 	get propertyRevision(): number {
@@ -443,6 +456,7 @@ export class LilToonMaterial extends RawShaderMaterial {
 		this.pass = pass;
 		this.forceSinglePass = true;
 		this.globalUniforms = globalUniforms;
+		this.#rawFragmentShader = program.fragmentShader;
 		this.renderTimeSeconds = parameters.renderTimeSeconds ?? null;
 		this.uniforms.mochiyaMorphWeights = this.#morphWeights.uniform;
 		this.#samplerBindings = program.samplerBindings;
@@ -866,9 +880,11 @@ export class LilToonMaterial extends RawShaderMaterial {
 				? program.vertexShader
 				: withThreeMorphTargets(program.vertexShader),
 		).replace(/^#version 300 es\s*/, "");
+		this.#rawFragmentShader = program.fragmentShader;
 		this.fragmentShader = withOutputTransform(
 			program.fragmentShader,
 			this.renderMode === "cutout",
+			this.#ditherFade < 1,
 		).replace(/^#version 300 es\s*/, "");
 		this.globalUniforms = createGlobalUniforms(
 			program.vertexShader,

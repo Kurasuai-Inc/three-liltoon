@@ -282,7 +282,8 @@ export class LilToonMaterial extends RawShaderMaterial {
 		if (!Number.isFinite(value) || value < 0 || value > 1)
 			throw new RangeError("ditherFade must be a finite number from 0 to 1");
 		this.#ditherFade = value;
-		if (this.uniforms?.uLilToonDitherFade) this.uniforms.uLilToonDitherFade.value = value;
+		if (this.uniforms?.uLilToonDitherFade)
+			this.uniforms.uLilToonDitherFade.value = value;
 	}
 
 	get propertyRevision(): number {

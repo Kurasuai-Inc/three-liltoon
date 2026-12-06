@@ -48,7 +48,7 @@ describe("dither fade (Kurasuai fork)", () => {
 			// Removing exactly the dither text gives the plain boundary back.
 			expect(
 				faded
-					.replace(/\nuniform float uLilToonDitherFade;[\s\S]*?\n}\n/, "\n")
+					.replace(/\nuniform float uLilToonDitherFade;[\s\S]*?\n}\n/, "")
 					.replace(/ {4}if \(lilToonDitherThreshold[^\n]*\n/, ""),
 			).toBe(plain);
 		}

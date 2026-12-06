@@ -1,6 +1,6 @@
-export { LilToonMaterialFactory, LilToonMaterialLoader } from './chunk-OSYWR2H3.js';
-import { LilToonMaterial, createTaskPace, isLilToonOutlineDrawn, prepareLilToonMaterialProgram, setGlobalProperty, isRenderStateProperty, applyLilToonPassState } from './chunk-Y77J6DAE.js';
-export { GLTFLilToonExtension, LILTOON_DEFAULTS, LILTOON_GLTF_EXTENSION, LILTOON_GLTF_SPEC_VERSION, LILTOON_TEXTURE_SEMANTICS, LILTOON_UPSTREAM_COMMIT, LILTOON_UPSTREAM_VERSION, LilToonEnvironmentAdapter, LilToonLightAdapter, LilToonMaterial, LilToonShaderVariantMismatchError, LilToonShadowAdapter, THREE_VERSION_RANGE, UnsupportedFeatureError, detectLilToonFeatures } from './chunk-Y77J6DAE.js';
+export { LilToonMaterialFactory, LilToonMaterialLoader } from './chunk-UUMWVCK7.js';
+import { LilToonMaterial, createTaskPace, isLilToonOutlineDrawn, prepareLilToonMaterialProgram, setGlobalProperty, isRenderStateProperty, applyLilToonPassState } from './chunk-QWJOXTBQ.js';
+export { GLTFLilToonExtension, LILTOON_DEFAULTS, LILTOON_GLTF_EXTENSION, LILTOON_GLTF_SPEC_VERSION, LILTOON_TEXTURE_SEMANTICS, LILTOON_UPSTREAM_COMMIT, LILTOON_UPSTREAM_VERSION, LilToonEnvironmentAdapter, LilToonLightAdapter, LilToonMaterial, LilToonShaderVariantMismatchError, LilToonShadowAdapter, THREE_VERSION_RANGE, UnsupportedFeatureError, detectLilToonFeatures } from './chunk-QWJOXTBQ.js';
 import { MeshBasicMaterial, MeshDepthMaterial, RGBADepthPacking, MeshDistanceMaterial, SkinnedMesh, Mesh, OneFactor, ZeroFactor, CustomBlending, Scene, SRGBColorSpace, REVISION, Vector2, UnsignedByteType, NoColorSpace, WebGLRenderTarget, NearestFilter, FramebufferTexture, Vector4, DataTexture, RGBAFormat, FloatType, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, Vector3, Matrix4, RawShaderMaterial, GLSL3, PlaneGeometry } from 'three';
 
 function queue(material, defaultQueue) {
@@ -46,6 +46,8 @@ function syncPassMaterial(source, target) {
   source.getProperty("_Color");
   target.renderTimeSeconds = source.renderTimeSeconds;
   target.toneMapped = source.toneMapped;
+  target.ditherFade = source.ditherFade;
+  target.keepDitherVariant = source.keepDitherVariant;
   target.renderQueue = source.renderQueue;
   let changed = false, stateChanged = false;
   for (const key in source.lilToonProperties) {
@@ -1304,6 +1306,8 @@ var AutomaticPasses = class {
       recipe.outlineTextureRevision = source.textureRevision;
     }
     outline.renderTimeSeconds = source.renderTimeSeconds;
+    outline.ditherFade = source.ditherFade;
+    outline.keepDitherVariant = source.keepDitherVariant;
     outline.toneMapped = source.toneMapped;
     outline.renderQueue = source.renderQueue;
     outline.visible = source.visible;

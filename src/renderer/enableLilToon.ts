@@ -217,6 +217,7 @@ class AutomaticPasses {
 		// Capture clock, tone mapping, queue and dither fade change without a property revision.
 		outline.renderTimeSeconds = source.renderTimeSeconds;
 		outline.ditherFade = source.ditherFade;
+		outline.keepDitherVariant = source.keepDitherVariant;
 		outline.toneMapped = source.toneMapped;
 		outline.renderQueue = source.renderQueue;
 		outline.visible = source.visible;

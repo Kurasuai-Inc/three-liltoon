@@ -85,6 +85,19 @@ describe("dither fade (Kurasuai fork)", () => {
 		expect(material.fragmentShader).not.toContain("uLilToonDitherFade");
 	});
 
+	it("keeps the dither variant at 1 while asked to, for compiling it ahead of a fade", () => {
+		const material = new LilToonMaterial({ renderMode: "opaque" });
+		const plain = material.fragmentShader;
+		material.keepDitherVariant = true;
+		expect(material.ditherFade).toBe(1);
+		expect(material.fragmentShader).toContain(DISCARD);
+		material.ditherFade = 0.5;
+		material.ditherFade = 1;
+		expect(material.fragmentShader).toContain(DISCARD);
+		material.keepDitherVariant = false;
+		expect(material.fragmentShader).toBe(plain);
+	});
+
 	it("is copied to pass materials", () => {
 		const source = new LilToonMaterial({
 			renderMode: "transparent",
@@ -99,6 +112,11 @@ describe("dither fade (Kurasuai fork)", () => {
 		source.ditherFade = 0.75;
 		syncPassMaterial(source, target);
 		expect(target.ditherFade).toBe(0.75);
+		expect(target.fragmentShader).toContain(DISCARD);
+		source.ditherFade = 1;
+		source.keepDitherVariant = true;
+		syncPassMaterial(source, target);
+		expect(target.keepDitherVariant).toBe(true);
 		expect(target.fragmentShader).toContain(DISCARD);
 	});
 });

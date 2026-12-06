@@ -252,6 +252,7 @@ export class LilToonMaterial extends RawShaderMaterial {
 	readonly #startedAt = performance.now();
 	#renderTimeSeconds: number | null = null;
 	#ditherFade = 1;
+	#keepDitherVariant = false;
 	/** The fragment program before the output boundary, kept to switch the dither variant. */
 	#rawFragmentShader = "";
 
@@ -285,18 +286,42 @@ export class LilToonMaterial extends RawShaderMaterial {
 	set ditherFade(value: number) {
 		if (!Number.isFinite(value) || value < 0 || value > 1)
 			throw new RangeError("ditherFade must be a finite number from 0 to 1");
-		const variantChanged = value < 1 !== this.#ditherFade < 1;
+		const before = this.#usesDitherVariant();
 		this.#ditherFade = value;
 		if (this.uniforms?.uLilToonDitherFade)
 			this.uniforms.uLilToonDitherFade.value = value;
-		if (variantChanged) {
-			this.fragmentShader = withOutputTransform(
-				this.#rawFragmentShader,
-				this.renderMode === "cutout",
-				value < 1,
-			).replace(/^#version 300 es\s*/, "");
-			this.needsUpdate = true;
-		}
+		this.#applyDitherVariant(before);
+	}
+
+	/**
+	 * Kurasuai fork: use the dither variant even at `ditherFade` 1 (where it discards nothing), so
+	 * a caller can compile the variant ahead of a fade, at load time, instead of on the fade's first
+	 * frame. Clear it afterwards: the variant's image at 1 is not guaranteed to be bit-identical to
+	 * the program without dither code. Pass materials copy it from their source.
+	 */
+	get keepDitherVariant(): boolean {
+		return this.#keepDitherVariant;
+	}
+
+	set keepDitherVariant(value: boolean) {
+		const before = this.#usesDitherVariant();
+		this.#keepDitherVariant = value;
+		this.#applyDitherVariant(before);
+	}
+
+	#usesDitherVariant(): boolean {
+		return this.#keepDitherVariant || this.#ditherFade < 1;
+	}
+
+	#applyDitherVariant(before: boolean): void {
+		const now = this.#usesDitherVariant();
+		if (now === before) return;
+		this.fragmentShader = withOutputTransform(
+			this.#rawFragmentShader,
+			this.renderMode === "cutout",
+			now,
+		).replace(/^#version 300 es\s*/, "");
+		this.needsUpdate = true;
 	}
 
 	get propertyRevision(): number {
@@ -884,7 +909,7 @@ export class LilToonMaterial extends RawShaderMaterial {
 		this.fragmentShader = withOutputTransform(
 			program.fragmentShader,
 			this.renderMode === "cutout",
-			this.#ditherFade < 1,
+			this.#usesDitherVariant(),
 		).replace(/^#version 300 es\s*/, "");
 		this.globalUniforms = createGlobalUniforms(
 			program.vertexShader,

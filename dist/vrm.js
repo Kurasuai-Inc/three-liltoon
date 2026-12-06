@@ -1,4 +1,4 @@
-import { LilToonMaterial, GLTFLilToonExtension } from './chunk-M5SHKQUQ.js';
+import { LilToonMaterial, GLTFLilToonExtension } from './chunk-XQ6WLSE2.js';
 import { VRMExpressionMaterialColorBind, VRMExpressionTextureTransformBind } from '@pixiv/three-vrm';
 
 var colorProperties = {

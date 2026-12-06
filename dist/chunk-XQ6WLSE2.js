@@ -1722,7 +1722,8 @@ function outputUniforms() {
     uLilToonOutputSrgb: { value: 0 },
     uLilToonToneMapping: { value: NoToneMapping },
     toneMappingExposure: { value: 1 },
-    uLilToonPremultipliedOutput: { value: 0 }
+    uLilToonPremultipliedOutput: { value: 0 },
+    uLilToonDitherFade: { value: 1 }
   };
 }
 function withOutputTransform(source, forceOpaqueAlpha = false) {
@@ -1735,6 +1736,14 @@ function withOutputTransform(source, forceOpaqueAlpha = false) {
 uniform uint uLilToonOutputSrgb;
 uniform int uLilToonToneMapping;
 uniform uint uLilToonPremultipliedOutput;
+uniform float uLilToonDitherFade;
+// 4x4 ordered (Bayer) thresholds in sixteenths: a fade value f keeps the screen pixels whose threshold is
+// below f, so f = 0.5 keeps 8 of every 16 and f = 0 keeps none.
+float lilToonDitherThreshold(vec2 fragCoord) {
+    ivec2 p = ivec2(mod(floor(fragCoord), 4.0));
+    int bayer[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+    return float(bayer[p.x + p.y * 4]) / 16.0;
+}
 #include <tonemapping_pars_fragment>
 #include <colorspace_pars_fragment>
 vec3 lilToonToneMap(vec3 color) {
@@ -1754,6 +1763,9 @@ ${toneFunctions.map(([mode, fn]) => `    if (uLilToonToneMapping == ${mode}) ret
     "void lilToonFragmentMain()"
   ) + `
 void main() {
+    // Kurasuai fork: screen-door fade before any shading. At 1 (the default) nothing is discarded and the
+    // rest of main is unchanged, so the image is the same pixel for pixel.
+    if (uLilToonDitherFade < 1.0 && lilToonDitherThreshold(gl_FragCoord.xy) >= uLilToonDitherFade) discard;
     lilToonFragmentMain();
 ${forceOpaqueAlpha ? "    out_var_SV_Target.a = 1.0;\n" : ""}    if (uLilToonToneMapping == ${NoToneMapping} && uLilToonOutputSrgb == 0u) return;
     vec3 color = out_var_SV_Target.rgb;
@@ -7296,6 +7308,7 @@ var LilToonMaterial = class extends RawShaderMaterial {
   #trackedPropertyValues = /* @__PURE__ */ new WeakMap();
   #startedAt = performance.now();
   #renderTimeSeconds = null;
+  #ditherFade = 1;
   /** Explicit shader clock for capture. Null resumes the existing wall clock. */
   get renderTimeSeconds() {
     return this.#renderTimeSeconds;
@@ -7307,6 +7320,23 @@ var LilToonMaterial = class extends RawShaderMaterial {
       );
     }
     this.#renderTimeSeconds = value;
+  }
+  /**
+   * Kurasuai fork: screen-door (ordered dither) fade, 0 to 1, for showing and hiding a whole
+   * character without relying on transparent sorting. 1 (the default) draws exactly as before;
+   * below 1 a 4x4 Bayer pattern discards that share of screen pixels in every pass. Pass
+   * materials (outline, transparent pre-pass, fur) copy it from their source.
+   * Shadow casters are Three's depth materials and are not faded.
+   */
+  get ditherFade() {
+    return this.#ditherFade;
+  }
+  set ditherFade(value) {
+    if (!Number.isFinite(value) || value < 0 || value > 1)
+      throw new RangeError("ditherFade must be a finite number from 0 to 1");
+    this.#ditherFade = value;
+    if (this.uniforms?.uLilToonDitherFade)
+      this.uniforms.uLilToonDitherFade.value = value;
   }
   get propertyRevision() {
     return this.#propertyRevision;
@@ -7785,6 +7815,7 @@ var LilToonMaterial = class extends RawShaderMaterial {
     for (const name of Object.keys(this.uniforms)) delete this.uniforms[name];
     this.uniforms._Globals = { value: this.globalUniforms };
     Object.assign(this.uniforms, outputUniforms());
+    this.uniforms.uLilToonDitherFade.value = this.#ditherFade;
     this.uniforms.mochiyaMorphWeights = this.#morphWeights.uniform;
     this.#samplerBindings.clear();
     this.#cubeSamplers.clear();

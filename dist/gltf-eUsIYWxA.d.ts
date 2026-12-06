@@ -134,6 +134,15 @@ declare class LilToonMaterial extends RawShaderMaterial {
     /** Explicit shader clock for capture. Null resumes the existing wall clock. */
     get renderTimeSeconds(): number | null;
     set renderTimeSeconds(value: number | null);
+    /**
+     * Kurasuai fork: screen-door (ordered dither) fade, 0 to 1, for showing and hiding a whole
+     * character without relying on transparent sorting. 1 (the default) draws exactly as before;
+     * below 1 a 4x4 Bayer pattern discards that share of screen pixels in every pass. Pass
+     * materials (outline, transparent pre-pass, fur) copy it from their source.
+     * Shadow casters are Three's depth materials and are not faded.
+     */
+    get ditherFade(): number;
+    set ditherFade(value: number);
     get propertyRevision(): number;
     get textureRevision(): number;
     constructor(parameters?: LilToonMaterialParameters);

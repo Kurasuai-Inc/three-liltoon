@@ -251,6 +251,7 @@ export class LilToonMaterial extends RawShaderMaterial {
 	#trackedPropertyValues = new WeakMap<object, object>();
 	readonly #startedAt = performance.now();
 	#renderTimeSeconds: number | null = null;
+	#ditherFade = 1;
 
 	/** Explicit shader clock for capture. Null resumes the existing wall clock. */
 	get renderTimeSeconds(): number | null {
@@ -264,6 +265,24 @@ export class LilToonMaterial extends RawShaderMaterial {
 			);
 		}
 		this.#renderTimeSeconds = value;
+	}
+
+	/**
+	 * Kurasuai fork: screen-door (ordered dither) fade, 0 to 1, for showing and hiding a whole
+	 * character without relying on transparent sorting. 1 (the default) draws exactly as before;
+	 * below 1 a 4x4 Bayer pattern discards that share of screen pixels in every pass. Pass
+	 * materials (outline, transparent pre-pass, fur) copy it from their source.
+	 * Shadow casters are Three's depth materials and are not faded.
+	 */
+	get ditherFade(): number {
+		return this.#ditherFade;
+	}
+
+	set ditherFade(value: number) {
+		if (!Number.isFinite(value) || value < 0 || value > 1)
+			throw new RangeError("ditherFade must be a finite number from 0 to 1");
+		this.#ditherFade = value;
+		if (this.uniforms?.uLilToonDitherFade) this.uniforms.uLilToonDitherFade.value = value;
 	}
 
 	get propertyRevision(): number {
@@ -859,6 +878,7 @@ export class LilToonMaterial extends RawShaderMaterial {
 		for (const name of Object.keys(this.uniforms)) delete this.uniforms[name];
 		this.uniforms._Globals = { value: this.globalUniforms };
 		Object.assign(this.uniforms, outputUniforms());
+		this.uniforms.uLilToonDitherFade!.value = this.#ditherFade;
 		this.uniforms.mochiyaMorphWeights = this.#morphWeights.uniform;
 		this.#samplerBindings.clear();
 		this.#cubeSamplers.clear();

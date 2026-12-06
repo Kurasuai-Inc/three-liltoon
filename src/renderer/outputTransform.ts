@@ -30,11 +30,15 @@ export function outputUniforms(): Record<string, IUniform> {
 		uLilToonToneMapping: { value: NoToneMapping },
 		toneMappingExposure: { value: 1 },
 		uLilToonPremultipliedOutput: { value: 0 },
+		uLilToonDitherFade: { value: 1 },
 	};
 }
 
 /**
  * Raw shaders need an explicit output boundary. Reuse the installed Three peer's curves.
+ * Kurasuai fork: the boundary also carries the dither fade (`uLilToonDitherFade`, see
+ * `LilToonMaterial.ditherFade`), because every pass of every mode (surface, outline,
+ * transparent pre-pass, fur) goes through it.
  * Kurasuai fork: `forceOpaqueAlpha` (cutout) writes alpha 1 for every fragment that passed
  * the alpha test, before any early return: glTF MASK semantics, and cutout stays opaque on
  * a transparent WebGL canvas.
@@ -52,6 +56,14 @@ export function withOutputTransform(
 uniform uint uLilToonOutputSrgb;
 uniform int uLilToonToneMapping;
 uniform uint uLilToonPremultipliedOutput;
+uniform float uLilToonDitherFade;
+// 4x4 ordered (Bayer) thresholds in sixteenths: a fade value f keeps the screen pixels whose threshold is
+// below f, so f = 0.5 keeps 8 of every 16 and f = 0 keeps none.
+float lilToonDitherThreshold(vec2 fragCoord) {
+    ivec2 p = ivec2(mod(floor(fragCoord), 4.0));
+    int bayer[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+    return float(bayer[p.x + p.y * 4]) / 16.0;
+}
 #include <tonemapping_pars_fragment>
 #include <colorspace_pars_fragment>
 vec3 lilToonToneMap(vec3 color) {
@@ -77,6 +89,9 @@ ${toneFunctions.map(([mode, fn]) => `    if (uLilToonToneMapping == ${mode}) ret
 		) +
 		`
 void main() {
+    // Kurasuai fork: screen-door fade before any shading. At 1 (the default) nothing is discarded and the
+    // rest of main is unchanged, so the image is the same pixel for pixel.
+    if (uLilToonDitherFade < 1.0 && lilToonDitherThreshold(gl_FragCoord.xy) >= uLilToonDitherFade) discard;
     lilToonFragmentMain();
 ${forceOpaqueAlpha ? "    out_var_SV_Target.a = 1.0;\n" : ""}    if (uLilToonToneMapping == ${NoToneMapping} && uLilToonOutputSrgb == 0u) return;
     vec3 color = out_var_SV_Target.rgb;

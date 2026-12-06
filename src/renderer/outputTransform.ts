@@ -102,10 +102,7 @@ ${toneFunctions.map(([mode, fn]) => `    if (uLilToonToneMapping == ${mode}) ret
 			prefix +
 			(ditherFade ? LIL_TOON_DITHER_HELPERS : "") +
 			source.slice(globals)
-		).replace(
-			"void main()",
-			"void lilToonFragmentMain()",
-		) +
+		).replace("void main()", "void lilToonFragmentMain()") +
 		`
 void main() {
 ${ditherFade ? LIL_TOON_DITHER_DISCARD : ""}    lilToonFragmentMain();

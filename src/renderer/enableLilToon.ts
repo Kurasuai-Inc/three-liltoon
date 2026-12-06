@@ -214,8 +214,9 @@ class AutomaticPasses {
 			recipe.outlinePropertyRevision = source.propertyRevision;
 			recipe.outlineTextureRevision = source.textureRevision;
 		}
-		// Capture clock, tone mapping and queue change without a property revision.
+		// Capture clock, tone mapping, queue and dither fade change without a property revision.
 		outline.renderTimeSeconds = source.renderTimeSeconds;
+		outline.ditherFade = source.ditherFade;
 		outline.toneMapped = source.toneMapped;
 		outline.renderQueue = source.renderQueue;
 		outline.visible = source.visible;

@@ -1,0 +1,10 @@
+schema: kurasuai.catalog/v1
+name: three-liltoon
+summary: Three.js 向け lilToon material と shader integration
+product: kurasuai
+component: three-liltoon
+kind: library
+lifecycle: active
+owner: runtime
+visibility: public
+deploys_to: [none]
